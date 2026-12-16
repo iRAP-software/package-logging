@@ -113,13 +113,19 @@ class DatabaseLogger extends LoggerAbstract
     
     
     /**
-     * Checks whether we have been disconnected from the database. This uses the mysqli_ping method
-     * that will automatically reconnect if you are NOT using the mysqlnd package.
+     * Checks whether we are still connected to the database by running a no-op query.
      * @return boolean - true if connected, false if not.
      */
     public function is_connected()
     {
-        return mysqli_ping($this->m_connection);
+        try
+        {
+            return $this->m_connection->query("DO 1") !== false;
+        }
+        catch (\mysqli_sql_exception $e)
+        {
+            return false;
+        }
     }
     
     
